@@ -1,162 +1,633 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Discover beauty and skincare essentials at TM Cosmetic.">
+
   <title><%= title %></title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/css/style.css">
+
+  <!-- Mega Menu Layout -->
+  <style>
+    .header {
+      position: relative;
+      z-index: 1000;
+    }
+
+    .main-nav {
+      position: static;
+    }
+
+    .main-nav .menu {
+      list-style: none;
+    }
+
+    .has-mega {
+      position: static;
+    }
+
+    .mega-trigger {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+    }
+
+    .mega-trigger .chev {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      transition: transform 0.2s ease;
+    }
+
+    .has-mega.open .chev {
+      transform: rotate(180deg);
+    }
+
+    .mega {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: #fff;
+      padding: 30px 35px;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 28px 25px;
+      z-index: 1001;
+      border-top: 1px solid #eee;
+    }
+
+    .has-mega.open .mega {
+      display: grid;
+    }
+
+    .mega-col h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      margin: 0 0 14px;
+    }
+
+    .mega-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .mega-col ul li {
+      margin-bottom: 9px;
+    }
+
+    .mega-col ul li a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: #666;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .mega-col ul li a:hover {
+      color: #b66b80;
+    }
+
+    .mega .promo {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      min-height: 150px;
+      border-radius: 8px;
+    }
+
+    .mega .promo img {
+      width: 100%;
+      height: 100%;
+      min-height: 150px;
+      object-fit: cover;
+    }
+
+    .mega .promo span {
+      position: absolute;
+      bottom: 15px;
+      left: 15px;
+      background: #fff;
+      color: #333;
+      padding: 9px 15px;
+      font-size: 13px;
+      border-radius: 4px;
+    }
+
+    /* Tablet */
+    @media (max-width: 1100px) and (min-width: 981px) {
+      .mega {
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+        padding: 25px;
+      }
+    }
+
+    /* Mobile navigation */
+    @media (max-width: 980px) {
+      .main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        max-height: 80vh;
+        overflow-y: auto;
+        background: #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      }
+
+      .main-nav.show {
+        display: block;
+      }
+
+      .main-nav .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 20px;
+        gap: 0;
+      }
+
+      .main-nav .menu > li {
+        width: 100%;
+        border-bottom: 1px solid #eee;
+      }
+
+      .main-nav .menu > li > a,
+      .mega-trigger {
+        display: flex;
+        width: 100%;
+        padding: 14px 0;
+        text-align: left;
+      }
+
+      .mega {
+        position: static;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        padding: 15px 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 15px;
+        box-shadow: none;
+        border-top: 1px solid #eee;
+      }
+
+      .mega-col h4 {
+        font-size: 15px;
+      }
+
+      .mega-col ul li a {
+        font-size: 12px;
+      }
+
+      .mega .promo {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .mega {
+        grid-template-columns: 1fr 1fr;
+        padding: 15px 5px;
+      }
+
+      .mega-col h4 {
+        font-size: 14px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="announcement">A LITTLE SELF-CARE, A LOT OF LOVE <span>✦</span> DELIVERED RIGHT TO YOUR DOORSTEP</div>
+
+<div class="announcement">
+  A LITTLE SELF-CARE, A LOT OF LOVE
+  <span>✦</span>
+  DELIVERED RIGHT TO YOUR DOORSTEP
+</div>
+
 <header class="header">
-  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
 
-<a href="/" class="brand" aria-label="Go to Home">
-  <span class="brand-mark">
-    <img
-      src="/images/yurita_logo_circle_curved.png"
-      alt="TM Cosmetic Logo"
-      style="width: 99px; height: 95px; object-fit: contain;"
-    >
-  </span>
-</a>
+  <button
+    class="menu-toggle"
+    id="menuToggle"
+    type="button"
+    aria-label="Toggle menu"
+    aria-expanded="false"
+    aria-controls="nav">
+    ☰
+  </button>
+
+  <!-- Logo -->
+  <a href="/" class="brand" aria-label="Go to Home">
+    <span class="brand-mark">
+      <img
+        src="/images/yurita_logo_circle_curved.png"
+        alt="TM Cosmetic Logo"
+        style="width:99px;height:95px;object-fit:contain;">
+    </span>
+  </a>
+
+  <!-- Main Navigation -->
   <nav class="main-nav" id="nav" aria-label="Main navigation">
-  <ul class="menu">
-    <li><a href="/">Home</a></li>
 
-    <li class="has-mega" id="shopMenu">
-      <button type="button" class="mega-trigger" aria-expanded="false" aria-haspopup="true">
-        Shop
-        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+    <ul class="menu">
+
+      <li>
+        <a href="/">Home</a>
+      </li>
+
+      <!-- SHOP MEGA MENU -->
+      <li class="has-mega" id="shopMenu">
+
+        <button
+          type="button"
+          class="mega-trigger"
+          aria-expanded="false"
+          aria-haspopup="true">
+
+          Shop
+
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="m2 4 4 4 4-4"/>
+          </svg>
+
+        </button>
+
+        <div class="mega">
+
+          <!-- SKIN CARE: MOISTURISERS -->
+          <div class="mega-col">
+            <h4>Moisturisers</h4>
+            <ul>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Moisturizer">Face Moisturizer</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Day%20%26%20Night%20Cream">Day &amp; Night Cream</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Oil">Face Oil</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Serums">Face Serums</a></li>
+            </ul>
+          </div>
+
+          <!-- SKIN CARE: FACIAL CARE -->
+          <div class="mega-col">
+            <h4>Facial Care</h4>
+            <ul>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Wash">Face Wash</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Scrub">Face Scrub</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Mask">Face Mask</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Face%20Toner">Face Toner</a></li>
+            </ul>
+          </div>
+
+          <!-- SKIN CARE: EYE AND LIP -->
+          <!-- <div class="mega-col">
+            <h4>Eye &amp; Lip Care</h4>
+            <ul>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Under%20Eye%20Cream">Under Eye Cream &amp; Serum</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Eye%20Mask">Eye Mask</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Lip%20Balm">Lip Balm</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Lip%20Scrub">Lip Scrub</a></li>
+              <li><a href="/products?category=Skin%20Care&amp;sub=Lip%20Mask">Lip Mask</a></li>
+            </ul>
+          </div> -->
+
+          <!-- BODY CARE -->
+          <div class="mega-col">
+            <h4>Body Care</h4>
+            <ul>
+              <li><a href="/products?category=Body%20Care&amp;sub=Body%20Butter">Body Butter</a></li>
+              <li><a href="/products?category=Body%20Care&amp;sub=Body%20Wash">Body Wash</a></li>
+              <li><a href="/products?category=Body%20Care&amp;sub=Body%20Lotion">Body Lotion</a></li>
+              <li><a href="/products?category=Body%20Care&amp;sub=Shower%20Gel">Shower Gel</a></li>
+              <li><a href="/products?category=Body%20Care&amp;sub=Body%20Massage%20Oil">Body Massage Oil</a></li>
+              <li><a href="/products?category=Body%20Care&amp;sub=Bathing%20Soap">Bathing Soap</a></li>
+            </ul>
+          </div>
+
+          <!-- MAKEUP: FACE -->
+          <div class="mega-col">
+            <h4>Face Makeup</h4>
+            <ul>
+              <li><a href="/products?category=Makeup&amp;sub=Face%20Primer">Face Primer</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Concealer">Concealer</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Blush">Blush</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Foundation">Foundation</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Compact%20Powder">Compact Powder</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Highlighter">Highlighter</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Contour">Contour</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Setting%20Spray">Setting Spray</a></li>
+            </ul>
+          </div>
+
+          <!-- MAKEUP: LIPS -->
+          <div class="mega-col">
+            <h4>Lip Makeup</h4>
+            <ul>
+              <li><a href="/products?category=Makeup&amp;sub=Lipstick">Lipstick</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Lip%20Gloss">Lip Gloss</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Lip%20Liner">Lip Liner</a></li>
+            </ul>
+          </div>
+
+          <!-- MAKEUP: EYES -->
+          <div class="mega-col">
+            <h4>Eye Makeup</h4>
+            <ul>
+              <li><a href="/products?category=Makeup&amp;sub=Kajal">Kajal</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Eyeliner">Eyeliner</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Mascara">Mascara</a></li>
+              <li><a href="/products?category=Makeup&amp;sub=Eyeshadow">Eyeshadow</a></li>
+            </ul>
+          </div>
+
+          <!-- HAIR CARE -->
+          <div class="mega-col">
+            <h4>Hair Care</h4>
+            <ul>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Shampoo">Shampoo</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Conditioner">Conditioner</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Oil">Hair Oil</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Serum">Hair Serum</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Mask">Hair Mask</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Colour">Hair Colour</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Colour%20%26%20Dye">Hair Colour &amp; Dye</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Colour%20Shampoo">Hair Colour Shampoo</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Spray">Hair Spray</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Gel">Hair Gel</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Cream">Hair Cream</a></li>
+              <li><a href="/products?category=Hair%20Care&amp;sub=Hair%20Accessories">Hair Accessories</a></li>
+            </ul>
+          </div>
+
+          <!-- FRAGRANCES -->
+          <div class="mega-col">
+            <h4>Fragrances</h4>
+            <ul>
+              <li><a href="/products?category=Fragrances&amp;sub=Perfume">Perfume</a></li>
+              <li><a href="/products?category=Fragrances&amp;sub=Body%20Mist">Body Mist</a></li>
+              <li><a href="/products?category=Fragrances&amp;sub=Deodorant">Deodorant</a></li>
+            </ul>
+          </div>
+
+          <!-- NAIL CARE -->
+          <div class="mega-col">
+            <h4>Nail Care</h4>
+            <ul>
+              <li><a href="/products?category=Nail%20Care&amp;sub=Nail%20Polish">Nail Polish</a></li>
+              <li><a href="/products?category=Nail%20Care&amp;sub=Nail%20Remover">Nail Remover</a></li>
+              <li><a href="/products?category=Nail%20Care&amp;sub=Nail%20Art">Nail Art</a></li>
+            </ul>
+          </div>
+
+          <!-- BEAUTY ACCESSORIES -->
+          <div class="mega-col">
+            <h4>Beauty Accessories</h4>
+            <ul>
+              <li><a href="/products?category=Beauty%20Accessories&amp;sub=Makeup%20Brushes">Makeup Brushes</a></li>
+              <li><a href="/products?category=Beauty%20Accessories&amp;sub=Beauty%20Sponges">Beauty Sponges</a></li>
+              <li><a href="/products?category=Beauty%20Accessories&amp;sub=Makeup%20Tools">Makeup Tools</a></li>
+              <li><a href="/products?category=Beauty%20Accessories&amp;sub=Makeup%20Pouch">Makeup Pouch</a></li>
+            </ul>
+          </div>
+
+          <!-- MEN'S GROOMING -->
+          <div class="mega-col">
+            <h4>Men's Grooming</h4>
+            <ul>
+              <li><a href="/products?category=Men%27s%20Grooming&amp;sub=Beard%20Oil">Beard Oil</a></li>
+              <li><a href="/products?category=Men%27s%20Grooming&amp;sub=Shaving%20Cream">Shaving Cream</a></li>
+              <li><a href="/products?category=Men%27s%20Grooming&amp;sub=Face%20Wash">Face Wash</a></li>
+              <li><a href="/products?category=Men%27s%20Grooming&amp;sub=Men%27s%20Perfume">Men's Perfume</a></li>
+            </ul>
+          </div>
+
+          <!-- SHOP ALL -->
+          <a href="/products" class="promo">
+            <img src="/images/menu-promo.jpg" alt="Explore all TM Cosmetic products">
+            <span>Explore All Products</span>
+          </a>
+
+        </div>
+      </li>
+
+      <li>
+        <a href="/products?category=Makeup">Makeup</a>
+      </li>
+
+      <li>
+        <a href="/#about">Our Story</a>
+      </li>
+
+      <li>
+        <a href="/#contact">Contact</a>
+      </li>
+
+    </ul>
+  </nav>
+
+  <!-- Account and Cart -->
+  <div class="header-actions">
+
+    <div class="account-menu">
+
+      <button
+        class="icon-button account-trigger"
+        type="button"
+        aria-label="Account menu"
+        aria-expanded="false"
+        id="accountToggle">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/>
+        </svg>
+
       </button>
 
-      <div class="mega">
-        <div class="mega-col">
-          <h4>Moisturisers</h4>
-          <ul>
-            <li><a href="/products?category=Skin%20Care&sub=Face%20Moisturizer">Face Moisturizer</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Day%20%26%20Night%20Cream">Day &amp; Night Cream</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Body%20Butter">Body Butter</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Beauty%20Oil">Beauty Oil</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Serums">Serums</a></li>
-          </ul>
-        </div>
-
-        <div class="mega-col">
-          <h4>Facial Care</h4>
-          <ul>
-            <li><a href="/products?category=Skin%20Care&sub=Face%20Wash">Face Wash</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Face%20Scrub">Face Scrub</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Facial%20Serum">Facial Serum</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Face%20Mask">Face Mask</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Face%20Toner">Face Toner</a></li>
-          </ul>
-        </div>
-
-        <div class="mega-col">
-          <h4>Eye &amp; Lip Care</h4>
-          <ul>
-            <li><a href="/products?category=Skin%20Care&sub=Under%20Eye%20Cream">Under Eye Cream &amp; Serum</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Eye%20Mask">Eye Mask</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Lip%20Balm">Lip Balm</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Lip%20Scrub">Lip Scrub</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Lip%20Masks">Lip Masks</a></li>
-          </ul>
-        </div>
-
-        <div class="mega-col">
-          <h4>Body Care</h4>
-          <ul>
-            <li><a href="/products?category=Skin%20Care&sub=Body%20Wash">Body Wash</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Body%20Lotion">Body Lotion</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Shower%20Gel">Shower Gel</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Body%20Massage%20Oil">Body Massage Oil</a></li>
-            <li><a href="/products?category=Skin%20Care&sub=Body%20Soap">Body Soap</a></li>
-          </ul>
-        </div>
-
-        <div class="mega-col">
-          <h4>Makeup</h4>
-          <ul>
-            <li><a href="/products?category=Makeup&sub=Face%20Primer">Face Primer</a></li>
-            <li><a href="/products?category=Makeup&sub=Concealer">Concealer</a></li>
-            <li><a href="/products?category=Makeup&sub=Blush">Blush</a></li>
-            <li><a href="/products?category=Makeup&sub=Foundation">Foundation</a></li>
-            <li><a href="/products?category=Makeup&sub=Compact">Compact</a></li>
-          </ul>
-        </div>
-
-        <!-- "Shop all" now lives here -->
-        <a href="/products" class="promo">
-          <img src="/images/menu-promo.jpg" alt="Shop all products">
-          <span>Explore more</span>
-        </a>
-      </div>
-    </li>
-
-    <li><a href="/products?category=Skin%20Care">Skin care</a></li>
-    <li><a href="/products?category=Makeup">Makeup</a></li>
-    <li><a href="/#about">Our story</a></li>
-    <li><a href="/#contact">Contact</a></li>
-  </ul>
-</nav>
-  <div class="header-actions">
-    <div class="account-menu">
-      <button class="icon-button account-trigger" type="button" aria-label="Account menu" aria-expanded="false" id="accountToggle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></button>
       <div class="account-dropdown" id="accountDropdown">
+
         <% if (currentUser) { %>
-          <p class="account-welcome">Hello, <strong><%= currentUser.name %></strong></p>
-          <a class="account-primary" href="/products">Continue Shopping</a>
-          <form action="/logout" method="POST"><button class="account-link-button" type="submit">Sign Out</button></form>
+
+          <p class="account-welcome">
+            Hello, <strong><%= currentUser.name %></strong>
+          </p>
+
+          <a class="account-primary" href="/products">
+            Continue Shopping
+          </a>
+
+          <form action="/logout" method="POST">
+            <button class="account-link-button" type="submit">
+              Sign Out
+            </button>
+          </form>
+
         <% } else { %>
-          <a class="account-primary" href="/login">Sign In</a>
-          <a class="account-secondary" href="/signup">Sign Up</a>
+
+          <a class="account-primary" href="/login">
+            Sign In
+          </a>
+
+          <a class="account-secondary" href="/signup">
+            Sign Up
+          </a>
+
         <% } %>
+
       </div>
     </div>
-   <a class="icon-button bag-icon" href="/cart" aria-label="Shopping bag">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-  <% if (typeof cartCount !== 'undefined' && cartCount > 0) { %>
-    <span class="cart-count"><%= cartCount %></span>
-  <% } %>
-</a>
+
+    <!-- Cart -->
+    <a class="icon-button bag-icon" href="/cart" aria-label="Shopping bag">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1 13H6L5 8Z"/>
+        <path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+      </svg>
+
+      <% if (typeof cartCount !== 'undefined' && cartCount > 0) { %>
+        <span class="cart-count"><%= cartCount %></span>
+      <% } %>
+
+    </a>
+
   </div>
+
 </header>
 
-
+<!-- Navigation Script -->
 <script>
 (function () {
+
   const shop = document.getElementById('shopMenu');
   const nav = document.getElementById('nav');
   const menuToggle = document.getElementById('menuToggle');
+
   if (!shop || !nav) return;
 
   const trigger = shop.querySelector('.mega-trigger');
-  const isDesktop = () => window.matchMedia('(min-width:981px)').matches;
+
+  const isDesktop = () =>
+    window.matchMedia('(min-width: 981px)').matches;
+
   const setOpen = (open) => {
     shop.classList.toggle('open', open);
-    trigger.setAttribute('aria-expanded', open);
+    trigger.setAttribute('aria-expanded', String(open));
   };
 
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
+  // Shop click
+  trigger.addEventListener('click', (event) => {
+    event.stopPropagation();
+
     setOpen(!shop.classList.contains('open'));
   });
-  shop.addEventListener('mouseenter', () => isDesktop() && setOpen(true));
-  shop.addEventListener('mouseleave', () => isDesktop() && setOpen(false));
-  document.addEventListener('click', (e) => { if (!shop.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
+  // Desktop hover
+  shop.addEventListener('mouseenter', () => {
+    if (isDesktop()) {
+      setOpen(true);
+    }
+  });
+
+  shop.addEventListener('mouseleave', () => {
+    if (isDesktop()) {
+      setOpen(false);
+    }
+  });
+
+  // Close when clicking outside
+  document.addEventListener('click', (event) => {
+    if (!shop.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+
+  // Close with Escape
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  });
+
+  // Mobile menu
   if (menuToggle) {
+
     menuToggle.addEventListener('click', () => {
+
       const show = nav.classList.toggle('show');
-      menuToggle.setAttribute('aria-expanded', show);
+
+      menuToggle.setAttribute(
+        'aria-expanded',
+        String(show)
+      );
+
+      if (!show) {
+        setOpen(false);
+      }
+
     });
+
   }
+
+  // Close mobile menu after selecting a product
+  nav.querySelectorAll('.mega a, .menu > li > a').forEach(link => {
+
+    link.addEventListener('click', () => {
+
+      if (!isDesktop()) {
+
+        nav.classList.remove('show');
+
+        if (menuToggle) {
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        setOpen(false);
+
+      }
+
+    });
+
+  });
+
+  // Reset navigation on resize
+  window.addEventListener('resize', () => {
+
+    if (isDesktop()) {
+      nav.classList.remove('show');
+
+      if (menuToggle) {
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+
+    }
+
+    setOpen(false);
+
+  });
+
 })();
 </script>
+
 <main>

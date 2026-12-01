@@ -12,6 +12,15 @@ const STATUS_TRANSITIONS = {
 };
 
 // ==========================================
+// ALLOWED PAYMENT COLLECTION OPTIONS
+// ==========================================
+const ALLOWED_PAYMENT_RECEIVED_BY = [
+  'COD',
+  'UPI',
+  'Pending'
+];
+
+// ==========================================
 // COMMON FUNCTION: GET LOGGED-IN DELIVERY PERSON
 // ==========================================
 const getDeliveryPerson = async (deliveryPersonId) => {
@@ -89,7 +98,6 @@ exports.dashboard = async (req, res) => {
       return res.redirect('/login');
     }
 
-    // VERIFY DELIVERY PERSON
     const deliveryPerson = await getDeliveryPerson(deliveryPersonId);
 
     if (!deliveryPerson) {
@@ -98,9 +106,7 @@ exports.dashboard = async (req, res) => {
       );
     }
 
-    // ======================================
-    // FETCH ONLY ASSIGNED ORDERS
-    // ======================================
+    // FETCH ONLY ORDERS ASSIGNED TO THIS DELIVERY PERSON
     const [orders] = await db.execute(
       `SELECT
          id,
@@ -115,17 +121,15 @@ exports.dashboard = async (req, res) => {
          total_amount,
          payment_method,
          payment_status,
+         payment_received_by,
          order_status,
          delivery_status_reason,
          delivery_status_updated_at,
          delivery_person_id,
          assigned_at,
          created_at
-
        FROM orders
-
        WHERE delivery_person_id = ?
-
        ORDER BY
          CASE
            WHEN LOWER(order_status) = 'assigned' THEN 1
@@ -139,14 +143,9 @@ exports.dashboard = async (req, res) => {
       [deliveryPersonId]
     );
 
-    // ======================================
-    // ATTACH ORDER ITEMS
-    // ======================================
     const formattedOrders = await attachOrderItems(orders);
 
-    // ======================================
     // DASHBOARD STATISTICS
-    // ======================================
     const [statsRows] = await db.execute(
       `SELECT
          COUNT(*) AS total_orders,
@@ -191,16 +190,11 @@ exports.dashboard = async (req, res) => {
       [deliveryPersonId]
     );
 
-    const stats = statsRows[0];
-
-    // ======================================
-    // RENDER DELIVERY DASHBOARD
-    // ======================================
     return res.render('delivery/dashboard', {
       title: 'Delivery Dashboard | TM Cosmetic',
       user: req.session.user,
       deliveryPerson,
-      stats,
+      stats: statsRows[0],
       orders: formattedOrders
     });
 
@@ -231,7 +225,6 @@ exports.updateStatus = async (req, res) => {
       return res.status(400).send('Invalid order ID.');
     }
 
-    // VERIFY DELIVERY PERSON
     const deliveryPerson = await getDeliveryPerson(deliveryPersonId);
 
     if (!deliveryPerson) {
@@ -240,7 +233,6 @@ exports.updateStatus = async (req, res) => {
       );
     }
 
-    // GET REQUESTED STATUS
     const requestedStatus = String(
       req.body.status || req.body.order_status || ''
     ).trim();
@@ -261,9 +253,7 @@ exports.updateStatus = async (req, res) => {
       return res.status(400).send('Invalid delivery status.');
     }
 
-    // ======================================
-    // GET ORDER ASSIGNED TO THIS PERSON
-    // ======================================
+    // VERIFY ORDER ASSIGNMENT
     const [orders] = await db.execute(
       `SELECT
          id,
@@ -284,15 +274,13 @@ exports.updateStatus = async (req, res) => {
     }
 
     const order = orders[0];
+
     const currentStatus = String(order.order_status || '')
       .trim()
       .toLowerCase();
 
-    // ======================================
     // VALIDATE STATUS TRANSITION
-    // ======================================
-    const permittedTransitions =
-      STATUS_TRANSITIONS[currentStatus] || [];
+    const permittedTransitions = STATUS_TRANSITIONS[currentStatus] || [];
 
     const isAllowed = permittedTransitions.some(
       status => status.toLowerCase() === newStatus.toLowerCase()
@@ -304,9 +292,7 @@ exports.updateStatus = async (req, res) => {
       );
     }
 
-    // ======================================
     // REASON FOR REJECTED / RETURNED
-    // ======================================
     let reason = null;
 
     if (['Rejected', 'Returned'].includes(newStatus)) {
@@ -325,11 +311,7 @@ exports.updateStatus = async (req, res) => {
       }
     }
 
-    // ======================================
     // UPDATE ORDER STATUS
-    // Conditional update prevents overwriting
-    // a status changed by another request.
-    // ======================================
     const [result] = await db.execute(
       `UPDATE orders
        SET
@@ -354,12 +336,11 @@ exports.updateStatus = async (req, res) => {
       );
     }
 
-    // ======================================
-    // REDIRECT AFTER SUCCESSFUL UPDATE
-    // ======================================
     return res.redirect(
       '/delivery/dashboard?success=' +
-      encodeURIComponent(`Order #${orderId} updated to ${newStatus}.`)
+      encodeURIComponent(
+        `Order #${orderId} updated to ${newStatus}.`
+      )
     );
 
   } catch (error) {
@@ -367,6 +348,95 @@ exports.updateStatus = async (req, res) => {
 
     return res.status(500).send(
       'Unable to update order status. Please try again.'
+    );
+  }
+};
+
+// ==========================================
+// UPDATE PAYMENT RECEIVED BY
+// POST /delivery/orders/:id/payment
+// Role ID: 4
+// ==========================================
+exports.updatePaymentReceivedBy = async (req, res) => {
+  try {
+    const deliveryPersonId = Number(req.session?.user?.id);
+    const orderId = Number(req.params.id);
+
+    if (!Number.isInteger(deliveryPersonId) || deliveryPersonId <= 0) {
+      return res.redirect('/login');
+    }
+
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return res.status(400).send('Invalid order ID.');
+    }
+
+    // VERIFY DELIVERY PERSON
+    const deliveryPerson = await getDeliveryPerson(deliveryPersonId);
+
+    if (!deliveryPerson) {
+      return res.status(403).send(
+        'Delivery person account not found.'
+      );
+    }
+
+    // VALIDATE PAYMENT COLLECTION OPTION
+    const requestedPayment = String(
+      req.body.payment_received_by || ''
+    ).trim().toUpperCase();
+
+    if (!ALLOWED_PAYMENT_RECEIVED_BY.includes(requestedPayment)) {
+      return res.status(400).send(
+        'Invalid payment received option.'
+      );
+    }
+
+    // VERIFY THAT ORDER IS ASSIGNED TO THIS DELIVERY PERSON
+    const [orders] = await db.execute(
+      `SELECT
+         id,
+         payment_received_by
+       FROM orders
+       WHERE id = ?
+         AND delivery_person_id = ?
+       LIMIT 1`,
+      [orderId, deliveryPersonId]
+    );
+
+    if (orders.length === 0) {
+      return res.status(404).send(
+        'Order not found or not assigned to you.'
+      );
+    }
+
+    // UPDATE PAYMENT RECEIVED INFORMATION
+    await db.execute(
+      `UPDATE orders
+       SET payment_received_by = ?
+       WHERE id = ?
+         AND delivery_person_id = ?`,
+      [
+        requestedPayment,
+        orderId,
+        deliveryPersonId
+      ]
+    );
+
+    console.log(
+      `Order #${orderId}: Payment received by ${requestedPayment}`
+    );
+
+    return res.redirect(
+      '/delivery/dashboard?success=' +
+      encodeURIComponent(
+        `Payment details saved for Order #${orderId}.`
+      )
+    );
+
+  } catch (error) {
+    console.error('Payment received update error:', error);
+
+    return res.status(500).send(
+      'Unable to update payment received information. Please try again.'
     );
   }
 };

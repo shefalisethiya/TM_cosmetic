@@ -14,6 +14,7 @@
     if (value === 'out for delivery') return 'info';
     if (value === 'accepted') return 'primary';
     if (value === 'assigned') return 'warning';
+
     return 'secondary';
   };
 
@@ -22,24 +23,35 @@
 
     if (value === 'assigned') return ['Accepted', 'Rejected'];
     if (value === 'accepted') return ['Out for Delivery', 'Rejected'];
+
     if (value === 'out for delivery') {
       return ['Delivered', 'Rejected', 'Returned'];
     }
 
     return [];
   };
+
+  const paymentOptions = ['Pending', 'COD', 'UPI'];
 %>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title><%= title || 'Delivery Dashboard | TM Cosmetic' %></title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    rel="stylesheet"
+  >
 
   <style>
     body {
@@ -86,7 +98,7 @@
     .section-card {
       border: none;
       border-radius: 14px;
-      box-shadow: 0 3px 15px rgba(0,0,0,.04);
+      box-shadow: 0 3px 15px rgba(0, 0, 0, .04);
     }
 
     .stat-card {
@@ -97,7 +109,7 @@
 
     .stat-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 7px 20px rgba(0,0,0,.10);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, .10);
     }
 
     .stat-link {
@@ -156,20 +168,25 @@
       font-weight: 500;
     }
 
-    .customer-details {
+    .customer-details,
+    .update-form,
+    .payment-form {
       background: #faf9fc;
       border-radius: 10px;
       padding: 15px;
     }
 
-    .update-form {
-      background: #faf9fc;
-      border-radius: 10px;
-      padding: 15px;
+    .payment-form {
+      border: 1px solid #e9e5ef;
     }
 
     .filter-info {
       display: none;
+    }
+
+    .payment-current {
+      font-size: 13px;
+      color: #6c6278;
     }
 
     @media (max-width: 767px) {
@@ -214,10 +231,16 @@
         Assigned Orders
       </a>
 
-      <a href="/logout">
-        <i class="bi bi-box-arrow-right me-2"></i>
-        Logout
-      </a>
+      <form action="/logout" method="POST">
+        <button
+          type="submit"
+          class="btn w-100 text-start text-white-50 mt-2"
+          style="background:transparent;border:0;padding:12px 15px;"
+        >
+          <i class="bi bi-box-arrow-right me-2"></i>
+          Logout
+        </button>
+      </form>
 
     </aside>
 
@@ -244,16 +267,32 @@
 
       </div>
 
+      <!-- SUCCESS MESSAGE -->
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success alert-dismissible fade show">
+          <i class="bi bi-check-circle me-2"></i>
+          <%= success %>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+          ></button>
+        </div>
+      <% } %>
+
       <!-- STATISTICS -->
       <div class="row g-3 mb-4">
 
         <!-- TOTAL ORDERS -->
         <div class="col-6 col-xl-3">
-          <a href="#assigned-orders"
-             class="stat-link"
-             onclick="filterOrders('all')">
-
+          <a
+            href="#assigned-orders"
+            class="stat-link"
+            onclick="filterOrders('all')"
+          >
             <div class="card stat-card p-3">
+
               <div class="stat-icon mb-3">
                 <i class="bi bi-box-seam"></i>
               </div>
@@ -265,18 +304,20 @@
               <p class="text-secondary mb-0">
                 Total Assigned Orders
               </p>
-            </div>
 
+            </div>
           </a>
         </div>
 
         <!-- ASSIGNED ORDERS -->
         <div class="col-6 col-xl-3">
-          <a href="#assigned-orders"
-             class="stat-link"
-             onclick="filterOrders('assigned')">
-
+          <a
+            href="#assigned-orders"
+            class="stat-link"
+            onclick="filterOrders('assigned')"
+          >
             <div class="card stat-card p-3">
+
               <div class="stat-icon mb-3">
                 <i class="bi bi-clock-history"></i>
               </div>
@@ -288,41 +329,45 @@
               <p class="text-secondary mb-0">
                 New Assignments
               </p>
-            </div>
 
+            </div>
           </a>
         </div>
 
         <!-- IN PROGRESS -->
         <div class="col-6 col-xl-3">
-          <a href="#assigned-orders"
-             class="stat-link"
-             onclick="filterOrders('progress')">
-
+          <a
+            href="#assigned-orders"
+            class="stat-link"
+            onclick="filterOrders('progress')"
+          >
             <div class="card stat-card p-3">
+
               <div class="stat-icon mb-3">
                 <i class="bi bi-truck"></i>
               </div>
 
               <h3 class="fw-bold">
-                <%= (stats.accepted_orders || 0) + (stats.out_for_delivery_orders || 0) %>
+                <%= (stats.accepted_orders || 0) + (stats.out_for_delivery || 0) %>
               </h3>
 
               <p class="text-secondary mb-0">
                 In Progress
               </p>
-            </div>
 
+            </div>
           </a>
         </div>
 
         <!-- DELIVERED ORDERS -->
         <div class="col-6 col-xl-3">
-          <a href="#assigned-orders"
-             class="stat-link"
-             onclick="filterOrders('delivered')">
-
+          <a
+            href="#assigned-orders"
+            class="stat-link"
+            onclick="filterOrders('delivered')"
+          >
             <div class="card stat-card p-3">
+
               <div class="stat-icon mb-3">
                 <i class="bi bi-check-circle"></i>
               </div>
@@ -334,8 +379,8 @@
               <p class="text-secondary mb-0">
                 Delivered Orders
               </p>
-            </div>
 
+            </div>
           </a>
         </div>
 
@@ -353,6 +398,7 @@
 
           <div class="col-md-4 mb-3">
             <small class="text-secondary">Full Name</small>
+
             <div class="fw-semibold">
               <%= deliveryPerson ? deliveryPerson.name : 'N/A' %>
             </div>
@@ -360,6 +406,7 @@
 
           <div class="col-md-4 mb-3">
             <small class="text-secondary">Email Address</small>
+
             <div class="fw-semibold">
               <%= deliveryPerson ? (deliveryPerson.email || 'Not provided') : 'N/A' %>
             </div>
@@ -367,6 +414,7 @@
 
           <div class="col-md-4 mb-3">
             <small class="text-secondary">Mobile Number</small>
+
             <div class="fw-semibold">
               <%= deliveryPerson ? (deliveryPerson.phone || 'Not provided') : 'N/A' %>
             </div>
@@ -386,17 +434,20 @@
           </h5>
 
           <div class="d-flex align-items-center gap-2">
+
             <span class="badge text-bg-dark" id="visible-order-count">
               <%= orders ? orders.length : 0 %> Orders
             </span>
 
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    onclick="filterOrders('all')">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              onclick="filterOrders('all')"
+            >
               Show All
             </button>
-          </div>
 
+          </div>
         </div>
 
         <div class="filter-info alert alert-light border py-2" id="filter-info">
@@ -411,10 +462,20 @@
               const currentStatus = String(order.order_status || '').toLowerCase();
               const nextStatuses = getNextStatuses(order.order_status);
               const orderId = order.id || order.order_id;
+
+              const currentPayment = String(
+                order.payment_received_by || 'Pending'
+              ).toUpperCase();
+
+              const selectedPayment = paymentOptions.includes(currentPayment)
+                ? currentPayment
+                : 'Pending';
             %>
 
-            <div class="order-card"
-                 data-status="<%= order.order_status || 'Assigned' %>">
+            <div
+              class="order-card"
+              data-status="<%= order.order_status || 'Assigned' %>"
+            >
 
               <!-- ORDER HEADER -->
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -451,6 +512,7 @@
 
                   <div class="col-md-6 mb-2">
                     <small class="text-secondary">Customer Name</small>
+
                     <div class="fw-semibold">
                       <%= order.customer_name || 'N/A' %>
                     </div>
@@ -458,6 +520,7 @@
 
                   <div class="col-md-6 mb-2">
                     <small class="text-secondary">Mobile Number</small>
+
                     <div class="fw-semibold">
                       <%= order.mobile || 'N/A' %>
                     </div>
@@ -465,6 +528,7 @@
 
                   <div class="col-12 mt-2">
                     <small class="text-secondary">Delivery Address</small>
+
                     <div class="fw-semibold">
                       <%= order.address || 'N/A' %>,
                       <%= order.city || '' %>
@@ -497,6 +561,7 @@
                     <% } %>
 
                     <div class="flex-grow-1">
+
                       <div class="fw-semibold">
                         <%= item.product_name || 'Product' %>
                       </div>
@@ -505,6 +570,7 @@
                         Quantity: <%= item.quantity || 0 %>
                         × <%= formatCurrency(item.price) %>
                       </div>
+
                     </div>
 
                     <strong>
@@ -529,6 +595,7 @@
               <div class="row align-items-center mb-3">
 
                 <div class="col-md-6 mb-2">
+
                   <small class="text-secondary">Payment Method</small>
 
                   <div class="fw-semibold">
@@ -539,15 +606,87 @@
                     Payment Status:
                     <%= order.payment_status || 'N/A' %>
                   </small>
+
                 </div>
 
                 <div class="col-md-6 text-md-end">
+
                   <small class="text-secondary">Order Total</small>
 
                   <div class="fw-bold fs-5">
                     <%= formatCurrency(order.total_amount) %>
                   </div>
+
                 </div>
+
+              </div>
+
+              <!-- PAYMENT RECEIVED BY -->
+              <div class="payment-form mb-3">
+
+                <h6 class="fw-bold mb-3">
+                  <i class="bi bi-cash-coin me-2"></i>
+                  Payment Received By
+                </h6>
+
+                <div class="row align-items-end">
+
+                  <div class="col-md-6 mb-2">
+
+                    <label
+                      for="payment-received-<%= orderId %>"
+                      class="form-label fw-semibold"
+                    >
+                      Select Payment Collection Method
+                    </label>
+
+                    <select
+                      id="payment-received-<%= orderId %>"
+                      name="payment_received_by"
+                      class="form-select"
+                      form="payment-form-<%= orderId %>"
+                      required
+                    >
+
+                      <% paymentOptions.forEach(option => { %>
+
+                        <option
+                          value="<%= option %>"
+                          <%= selectedPayment === option ? 'selected' : '' %>
+                        >
+                          <%= option %>
+                        </option>
+
+                      <% }) %>
+
+                    </select>
+
+                    <small class="payment-current">
+                      Currently saved: <strong><%= selectedPayment %></strong>
+                    </small>
+
+                  </div>
+
+                  <div class="col-md-3 mb-2">
+
+                    <button
+                      type="submit"
+                      form="payment-form-<%= orderId %>"
+                      class="btn btn-success w-100"
+                    >
+                      <i class="bi bi-save me-1"></i>
+                      Save Payment
+                    </button>
+
+                  </div>
+
+                </div>
+
+                <form
+                  id="payment-form-<%= orderId %>"
+                  action="/delivery/orders/<%= orderId %>/payment"
+                  method="POST"
+                ></form>
 
               </div>
 
@@ -580,8 +719,9 @@
                     <div class="row align-items-end">
 
                       <div class="col-md-5 mb-3">
+
                         <label class="form-label fw-semibold">
-                          New Status
+                          New Delivery Status
                         </label>
 
                         <select
@@ -589,15 +729,19 @@
                           class="form-select status-select"
                           required
                         >
+
                           <option value="">Select Status</option>
 
                           <% nextStatuses.forEach(status => { %>
+
                             <option value="<%= status %>">
                               <%= status %>
                             </option>
+
                           <% }) %>
 
                         </select>
+
                       </div>
 
                       <div class="col-md-5 mb-3 reason-wrapper d-none">
@@ -617,10 +761,12 @@
                       </div>
 
                       <div class="col-md-2 mb-3">
+
                         <button type="submit" class="btn btn-dark w-100">
                           <i class="bi bi-check2-circle me-1"></i>
                           Update
                         </button>
+
                       </div>
 
                     </div>
@@ -636,11 +782,20 @@
                   <i class="bi bi-info-circle me-2"></i>
 
                   <% if (currentStatus === 'delivered') { %>
+
                     This order has been successfully delivered.
-                  <% } else if (currentStatus === 'rejected' || currentStatus === 'returned') { %>
+
+                  <% } else if (
+                    currentStatus === 'rejected' ||
+                    currentStatus === 'returned'
+                  ) { %>
+
                     This order is marked as <%= order.order_status %>.
+
                   <% } else { %>
+
                     No further status updates are available.
+
                   <% } %>
 
                 </div>
@@ -652,11 +807,15 @@
           <% }) %>
 
           <div class="text-center py-3 d-none" id="no-filter-results">
+
             <i class="bi bi-search fs-2 text-secondary"></i>
+
             <h6 class="mt-2">No matching orders</h6>
+
             <p class="text-secondary mb-0">
               There are no orders in this category.
             </p>
+
           </div>
 
         <% } else { %>
@@ -693,6 +852,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+
   // ==========================================
   // DASHBOARD CARD FILTERS
   // ==========================================
@@ -722,11 +882,15 @@
 
       if (filter === 'all') {
         show = true;
+
       } else if (filter === 'assigned') {
         show = status === 'assigned';
+
       } else if (filter === 'progress') {
-        show = status === 'accepted' ||
-               status === 'out for delivery';
+        show =
+          status === 'accepted' ||
+          status === 'out for delivery';
+
       } else if (filter === 'delivered') {
         show = status === 'delivered';
       }
@@ -754,6 +918,7 @@
     if (noResults) {
       noResults.classList.toggle('d-none', visibleCount !== 0);
     }
+
   }
 
   // ==========================================
@@ -777,6 +942,7 @@
       reasonWrapper.classList.toggle('d-none', !requiresReason);
 
       reasonInput.required = requiresReason;
+
     };
 
     statusSelect.addEventListener('change', updateReasonField);
@@ -792,11 +958,13 @@
         reasonInput.focus();
 
         alert('Please enter a reason for rejection or return.');
+
       }
 
     });
 
   });
+
 </script>
 
 </body>

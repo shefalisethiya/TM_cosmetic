@@ -14,22 +14,37 @@
     if (value === 'placed') return 'primary';
     if (value === 'assigned' || value === 'accepted') return 'info';
     if (value === 'out for delivery') return 'warning';
-    if (value === 'rejected' || value === 'returned' || value === 'cancelled') return 'danger';
+
+    if (
+      value === 'rejected' ||
+      value === 'returned' ||
+      value === 'cancelled'
+    ) return 'danger';
 
     return 'secondary';
   };
+
+  const currentFilter = filter || 'total';
 %>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Total Orders | TM Cosmetic</title>
+  <title><%= filterLabel || 'My Orders' %> | TM Cosmetic</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  >
 
   <style>
     body {
@@ -72,7 +87,7 @@
     .content-card {
       border: none;
       border-radius: 14px;
-      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
     }
 
     .product-image {
@@ -99,7 +114,33 @@
       color: white;
     }
 
-    @media(max-width: 767px) {
+    .track-btn {
+      background: #514d80;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 18px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.3s;
+    }
+
+    .track-btn:hover {
+      background: #39375f;
+      color: white;
+    }
+
+    .order-card {
+      transition: transform 0.2s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 767px) {
       .sidebar {
         min-height: auto;
       }
@@ -114,9 +155,11 @@
 <body>
 
 <div class="container-fluid">
+
   <div class="row">
 
-    <!-- SIDEBAR -->
+    <!-- ================= SIDEBAR ================= -->
+
     <aside class="col-md-3 col-lg-2 sidebar">
 
       <div class="brand">
@@ -164,16 +207,22 @@
 
     </aside>
 
-    <!-- MAIN CONTENT -->
+
+    <!-- ================= MAIN CONTENT ================= -->
+
     <main class="col-md-9 col-lg-10 main-content">
 
-      <!-- HEADER -->
+      <!-- PAGE HEADER -->
+
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
         <div>
-          <h3 class="fw-bold mb-1">Total Orders</h3>
+          <h3 class="fw-bold mb-1">
+            <%= filterLabel || 'My Orders' %>
+          </h3>
+
           <p class="text-muted mb-0">
-            Welcome, <%= customer.name %>. View all your orders here.
+            Welcome, <%= customer.name %>. View and track your orders here.
           </p>
         </div>
 
@@ -184,31 +233,41 @@
 
       </div>
 
-      <!-- ORDER FILTERS -->
+
+      <!-- ================= ORDER FILTERS ================= -->
+
       <div class="card content-card p-3 mb-4">
 
         <div class="d-flex flex-wrap gap-2">
 
-          <a href="/b2b/orders?filter=total"
-             class="filter-link active">
+          <a
+            href="/b2b/orders?filter=total"
+            class="filter-link <%= currentFilter === 'total' ? 'active' : '' %>"
+          >
             <i class="bi bi-bag me-1"></i>
             Total Orders
           </a>
 
-          <a href="/b2b/orders?filter=active"
-             class="filter-link">
+          <a
+            href="/b2b/orders?filter=active"
+            class="filter-link <%= currentFilter === 'active' ? 'active' : '' %>"
+          >
             <i class="bi bi-truck me-1"></i>
             Active Orders
           </a>
 
-          <a href="/b2b/orders?filter=delivered"
-             class="filter-link">
+          <a
+            href="/b2b/orders?filter=delivered"
+            class="filter-link <%= currentFilter === 'delivered' ? 'active' : '' %>"
+          >
             <i class="bi bi-check-circle me-1"></i>
             Delivered Orders
           </a>
 
-          <a href="/b2b/orders?filter=pending-payment"
-             class="filter-link">
+          <a
+            href="/b2b/orders?filter=pending-payment"
+            class="filter-link <%= currentFilter === 'pending-payment' ? 'active' : '' %>"
+          >
             <i class="bi bi-wallet2 me-1"></i>
             Pending Payments
           </a>
@@ -217,53 +276,68 @@
 
       </div>
 
-      <!-- ORDER COUNT -->
+
+      <!-- ================= ORDER COUNT ================= -->
+
       <div class="card content-card p-4 mb-4">
 
         <div class="d-flex justify-content-between align-items-center">
 
           <div>
-            <h5 class="fw-bold mb-1">All Orders</h5>
+            <h5 class="fw-bold mb-1">
+              <%= filterLabel || 'All Orders' %>
+            </h5>
+
             <p class="text-muted mb-0">
-              Complete order history
+              Your complete order details
             </p>
           </div>
 
           <div class="text-end">
+
             <h2 class="fw-bold text-primary mb-0">
               <%= orders.length %>
             </h2>
+
             <small class="text-muted">Orders Found</small>
+
           </div>
 
         </div>
 
       </div>
 
-      <!-- ORDERS LIST -->
+
+      <!-- ================= ORDERS LIST ================= -->
+
       <% if (orders && orders.length > 0) { %>
 
         <% orders.forEach(order => { %>
 
-          <div class="card content-card p-4 mb-4">
+          <div class="card content-card order-card p-4 mb-4">
 
             <!-- ORDER HEADER -->
+
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
 
               <div>
+
                 <h5 class="fw-bold mb-1">
                   Order #<%= order.order_id %>
                 </h5>
 
                 <small class="text-muted">
                   <i class="bi bi-calendar3 me-1"></i>
+
                   <%= order.created_at
                     ? new Date(order.created_at).toLocaleDateString('en-IN')
                     : '-' %>
                 </small>
+
               </div>
 
               <div class="text-end">
+
                 <span class="badge bg-<%= statusClass(order.order_status) %>">
                   <%= order.order_status || 'Pending' %>
                 </span>
@@ -271,13 +345,16 @@
                 <div class="small text-muted mt-2">
                   Payment: <%= order.payment_status || '-' %>
                 </div>
+
               </div>
 
             </div>
 
             <hr>
 
-            <!-- PRODUCTS -->
+
+            <!-- ORDERED PRODUCTS -->
+
             <h6 class="fw-bold mb-3">
               <i class="bi bi-box-seam me-2"></i>
               Ordered Products
@@ -290,18 +367,23 @@
                 <div class="d-flex align-items-center gap-3 mb-3">
 
                   <% if (item.product_image) { %>
+
                     <img
                       src="<%= item.product_image %>"
                       class="product-image"
-                      alt="Product"
+                      alt="<%= item.product_name %>"
                     >
+
                   <% } else { %>
+
                     <div class="product-image d-flex align-items-center justify-content-center">
                       <i class="bi bi-image text-muted"></i>
                     </div>
+
                   <% } %>
 
                   <div class="flex-grow-1">
+
                     <div class="fw-semibold">
                       <%= item.product_name %>
                     </div>
@@ -309,6 +391,7 @@
                     <small class="text-muted">
                       Quantity: <%= item.quantity %>
                     </small>
+
                   </div>
 
                   <div class="fw-semibold">
@@ -321,38 +404,55 @@
 
             <% } else { %>
 
-              <p class="text-muted">No product details available.</p>
+              <p class="text-muted">
+                No product details available.
+              </p>
 
             <% } %>
 
             <hr>
 
-            <!-- ORDER TOTALS -->
+
+            <!-- ORDER INFORMATION -->
+
             <div class="row g-3">
 
               <div class="col-md-6">
+
                 <small class="text-muted">Payment Method</small>
+
                 <div class="fw-semibold">
                   <%= order.payment_method || '-' %>
                 </div>
+
               </div>
 
               <div class="col-md-6">
+
                 <small class="text-muted">Payment Status</small>
+
                 <div class="fw-semibold">
                   <%= order.payment_status || '-' %>
                 </div>
+
               </div>
 
               <div class="col-md-6">
+
                 <small class="text-muted">Delivery Address</small>
+
                 <div>
-                  <%= [order.address, order.city, order.pincode]
-                    .filter(Boolean).join(', ') || 'Not available' %>
+                  <%= [
+                    order.address,
+                    order.city,
+                    order.pincode
+                  ].filter(Boolean).join(', ') || 'Not available' %>
                 </div>
+
               </div>
 
               <div class="col-md-6">
+
                 <small class="text-muted">Delivery Status</small>
 
                 <div>
@@ -360,30 +460,67 @@
                     <%= order.order_status || 'Pending' %>
                   </span>
                 </div>
+
               </div>
 
             </div>
 
+
+            <!-- DELIVERY REMARK -->
+
             <% if (order.delivery_status_reason) { %>
+
               <div class="alert alert-warning mt-3 mb-0">
+
                 <strong>Delivery remark:</strong>
+
                 <%= order.delivery_status_reason %>
+
               </div>
+
             <% } %>
 
             <hr>
 
+
+            <!-- ORDER TOTALS -->
+
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
               <span class="text-muted">
-                Subtotal: <%= formatCurrency(order.subtotal) %>
+
+                Subtotal:
+                <%= formatCurrency(order.subtotal) %>
+
                 <br>
-                Delivery: <%= formatCurrency(order.delivery_charge) %>
+
+                Delivery:
+                <%= formatCurrency(order.delivery_charge) %>
+
               </span>
 
               <h5 class="fw-bold mb-0">
-                Total: <%= formatCurrency(order.total_amount) %>
+
+                Total:
+                <%= formatCurrency(order.total_amount) %>
+
               </h5>
+
+            </div>
+
+
+            <!-- ================= TRACK ORDER BUTTON ================= -->
+
+            <div class="d-flex justify-content-end mt-4">
+
+              <a
+                href="/b2b/orders/<%= order.order_id %>/track"
+                class="track-btn"
+              >
+                <i class="bi bi-geo-alt-fill"></i>
+                Track Order
+                <i class="bi bi-arrow-right"></i>
+              </a>
 
             </div>
 
@@ -393,11 +530,16 @@
 
       <% } else { %>
 
+
+        <!-- NO ORDERS -->
+
         <div class="card content-card text-center p-5">
 
           <i class="bi bi-bag-x display-3 text-muted"></i>
 
-          <h5 class="fw-bold mt-3">No Orders Found</h5>
+          <h5 class="fw-bold mt-3">
+            No Orders Found
+          </h5>
 
           <p class="text-muted">
             You have not placed any orders yet.
@@ -411,15 +553,22 @@
 
       <% } %>
 
-      <!-- FOOTER -->
+
+      <!-- ================= FOOTER ================= -->
+
       <div class="text-center text-muted mt-4 small">
-        © <%= new Date().getFullYear() %> TM Cosmetic. All rights reserved.
+
+        © <%= new Date().getFullYear() %>
+        TM Cosmetic. All rights reserved.
+
       </div>
 
     </main>
 
   </div>
+
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

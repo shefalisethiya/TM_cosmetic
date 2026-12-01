@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title><%= title %></title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    :root {
+      --primary: #70434a;
+      --primary-dark: #25243a;
+      --accent: #d89a78;
+      --background: #f8f6f4;
+      --text: #302c2c;
+      --muted: #888080;
+      --border: #eee8e5;
+      --success: #27845c;
+      --warning: #c58b35;
+      --danger: #c34e54;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .dashboard-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 250px;
+      min-width: 250px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 30px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      text-align: center;
+      padding: 5px 0 35px;
+    }
+
+    .brand img {
+      width: 105px;
+      height: 105px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      padding: 5px;
+    }
+
+    .brand h4 {
+      font-family: 'Playfair Display', serif;
+      margin: 15px 0 4px;
+      font-size: 21px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: #c5bfc9;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-menu a {
+      color: #d6d2dd;
+      padding: 13px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .sidebar-menu a i {
+      margin-right: 12px;
+      font-size: 17px;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu a.active {
+      background: #70434a;
+      color: #fff;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 35px;
+    }
+
+    .sidebar-bottom a {
+      display: block;
+      padding: 12px 15px;
+      color: #e5c8c8;
+      font-size: 14px;
+    }
+
+    /* MAIN CONTENT */
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 35px;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .page-heading h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      margin: 0 0 5px;
+      color: var(--primary-dark);
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .back-button {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 11px 17px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .back-button:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* COMMON CARDS */
+
+    .content-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(40, 30, 30, 0.025);
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+    }
+
+    /* ORDER SUMMARY */
+
+    .order-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .summary-item {
+      border-right: 1px solid var(--border);
+      padding-right: 12px;
+    }
+
+    .summary-item:last-child {
+      border-right: none;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .summary-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      word-break: break-word;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+      background: #f1eee9;
+      color: var(--primary);
+    }
+
+    .status-delivered {
+      background: #e6f5ec;
+      color: var(--success);
+    }
+
+    .status-rejected,
+    .status-returned {
+      background: #fce9e9;
+      color: var(--danger);
+    }
+
+    .status-pending {
+      background: #fff3dc;
+      color: #a66d19;
+    }
+
+    /* TRACKING TIMELINE */
+
+    .tracking-wrapper {
+      padding: 15px 5px 5px;
+    }
+
+    .tracking-step {
+      display: flex;
+      gap: 18px;
+      position: relative;
+      min-height: 105px;
+    }
+
+    .step-indicator {
+      width: 38px;
+      min-width: 38px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .step-indicator::after {
+      content: '';
+      position: absolute;
+      top: 37px;
+      left: 18px;
+      width: 2px;
+      height: 68px;
+      background: #e9e3df;
+    }
+
+    .tracking-step:last-child .step-indicator::after {
+      display: none;
+    }
+
+    .step-circle {
+      width: 37px;
+      height: 37px;
+      border-radius: 50%;
+      border: 2px solid #e9e3df;
+      background: #fff;
+      color: #aaa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      z-index: 1;
+    }
+
+    .tracking-step.completed .step-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .tracking-step.active .step-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 5px rgba(112, 67, 74, 0.12);
+    }
+
+    .tracking-step.completed .step-indicator::after {
+      background: var(--success);
+    }
+
+    .tracking-step.active .step-indicator::after {
+      background: #e9e3df;
+    }
+
+    .step-content {
+      padding: 4px 0 25px;
+      flex: 1;
+    }
+
+    .step-content h5 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 5px;
+      color: #aaa;
+    }
+
+    .tracking-step.completed .step-content h5,
+    .tracking-step.active .step-content h5 {
+      color: var(--primary-dark);
+    }
+
+    .step-content p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 5px;
+    }
+
+    .step-time {
+      font-size: 11px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .current-label {
+      font-size: 10px;
+      background: #f4e9e5;
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 20px;
+      margin-left: 7px;
+      vertical-align: middle;
+    }
+
+    /* PRODUCTS */
+
+    .product-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-row:last-child {
+      border-bottom: none;
+    }
+
+    .product-image {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px;
+      background: #fff;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-info h6 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 5px;
+    }
+
+    .product-info p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .product-price {
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    /* DETAILS */
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .detail-box {
+      background: #fcfaf9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 18px;
+    }
+
+    .detail-box h6 {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 13px;
+      color: var(--primary);
+    }
+
+    .detail-box p {
+      font-size: 13px;
+      color: #665e5e;
+      margin-bottom: 7px;
+      line-height: 1.6;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: #706969;
+    }
+
+    .price-row.total {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .delivery-remark {
+      margin-top: 18px;
+      padding: 15px;
+      background: #fff4f1;
+      border: 1px solid #f2d8d1;
+      border-radius: 8px;
+      color: #8f4545;
+      font-size: 13px;
+    }
+
+    .empty-products {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1000px) {
+      .sidebar {
+        width: 210px;
+        min-width: 210px;
+      }
+
+      .main-content {
+        padding: 25px;
+      }
+
+      .order-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .summary-item:nth-child(2) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .dashboard-wrapper {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 15px;
+      }
+
+      .brand {
+        padding: 5px 0 15px;
+      }
+
+      .brand img {
+        width: 65px;
+        height: 65px;
+      }
+
+      .brand h4 {
+        margin-top: 8px;
+      }
+
+      .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .sidebar-menu a {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .sidebar-bottom {
+        padding-top: 10px;
+      }
+
+      .main-content {
+        padding: 20px 14px;
+      }
+
+      .page-heading h1 {
+        font-size: 26px;
+      }
+
+      .content-card {
+        padding: 18px;
+      }
+
+      .order-summary {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px 10px;
+      }
+
+      .summary-item {
+        border-right: none;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .product-image {
+        width: 55px;
+        height: 55px;
+      }
+
+      .product-price {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .sidebar-menu {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .top-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<%
+  const formatCurrency = (amount) => {
+    return Number(amount || 0).toLocaleString('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 2
+    });
+  };
+
+  const formatDate = (date) => {
+    if (!date) return 'Not available';
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) {
+      return 'Not available';
+    }
+
+    return parsedDate.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const currentStatusText = String(currentStatus || 'Processing');
+  const normalizedStatus = currentStatusText.toLowerCase();
+
+  let statusClass = 'status-pending';
+
+  if (normalizedStatus === 'delivered') {
+    statusClass = 'status-delivered';
+  } else if (
+    normalizedStatus === 'rejected' ||
+    normalizedStatus === 'returned'
+  ) {
+    statusClass = 'status-rejected';
+  }
+%>
+
+<div class="dashboard-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <img
+        src="/images/yurita_logo_circle_curved.png"
+        alt="TM Cosmetic Logo"
+      >
+
+      <h4>TM Cosmetic</h4>
+      <p>B2B CUSTOMER PANEL</p>
+    </div>
+
+    <nav class="sidebar-menu">
+
+      <a href="/b2b/dashboard">
+        <i class="bi bi-grid"></i>
+        Dashboard
+      </a>
+
+      <a href="/products">
+        <i class="bi bi-bag"></i>
+        Product Catalogue
+      </a>
+
+      <a href="/cart">
+        <i class="bi bi-cart3"></i>
+        My Cart
+      </a>
+
+      <a href="/checkout">
+        <i class="bi bi-credit-card"></i>
+        Checkout
+      </a>
+
+      <a href="/b2b/orders" class="active">
+        <i class="bi bi-box-seam"></i>
+        My Orders
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="/b2b/dashboard">
+        <i class="bi bi-arrow-left-circle me-2"></i>
+        Back to Dashboard
+      </a>
+
+      <a href="#" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+        <i class="bi bi-box-arrow-right me-2"></i>
+        Logout
+      </a>
+
+      <form id="logoutForm" action="/logout" method="POST" hidden></form>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- PAGE HEADER -->
+    <div class="top-header">
+
+      <div class="page-heading">
+        <h1>Track Your Order</h1>
+        <p>Follow your order journey from placement to delivery.</p>
+      </div>
+
+      <a href="/b2b/orders" class="back-button">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to My Orders
+      </a>
+
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <section class="content-card">
+
+      <h3 class="section-heading">
+        <i class="bi bi-receipt me-2"></i>
+        Order Summary
+      </h3>
+
+      <div class="order-summary">
+
+        <div class="summary-item">
+          <div class="summary-label">Order Number</div>
+          <div class="summary-value">
+            #<%= order.order_id %>
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Order Date</div>
+          <div class="summary-value">
+            <%= formatDate(order.created_at) %>
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Order Status</div>
+          <div class="summary-value">
+            <span class="status-badge <%= statusClass %>">
+              <%= currentStatusText %>
+            </span>
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Order Amount</div>
+          <div class="summary-value">
+            <%= formatCurrency(order.total_amount) %>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TRACKING TIMELINE -->
+    <section class="content-card">
+
+      <h3 class="section-heading">
+        <i class="bi bi-geo-alt me-2"></i>
+        Order Tracking
+      </h3>
+
+      <div class="tracking-wrapper">
+
+        <% if (trackingSteps && trackingSteps.length > 0) { %>
+
+          <% trackingSteps.forEach((step, index) => { %>
+
+            <div class="tracking-step
+              <%= step.completed ? 'completed' : '' %>
+              <%= step.active ? 'active' : '' %>">
+
+              <div class="step-indicator">
+
+                <div class="step-circle">
+
+                  <% if (step.completed && !step.active) { %>
+                    <i class="bi bi-check-lg"></i>
+                  <% } else if (step.active) { %>
+                    <i class="bi bi-check2-circle"></i>
+                  <% } else { %>
+                    <i class="bi bi-circle"></i>
+                  <% } %>
+
+                </div>
+
+              </div>
+
+              <div class="step-content">
+
+                <h5>
+                  <%= step.label %>
+
+                  <% if (step.active) { %>
+                    <span class="current-label">CURRENT STATUS</span>
+                  <% } %>
+                </h5>
+
+                <p><%= step.description %></p>
+
+                <% if (step.timestamp) { %>
+                  <div class="step-time">
+                    <i class="bi bi-clock me-1"></i>
+                    <%= formatDate(step.timestamp) %>
+                  </div>
+                <% } %>
+
+              </div>
+
+            </div>
+
+          <% }); %>
+
+        <% } else { %>
+
+          <div class="empty-products">
+            Tracking information is not available yet.
+          </div>
+
+        <% } %>
+
+      </div>
+
+      <% if (isTerminal && order.delivery_status_reason) { %>
+
+        <div class="delivery-remark">
+          <strong>
+            <i class="bi bi-exclamation-circle me-2"></i>
+            Delivery Remark:
+          </strong>
+
+          <p class="mb-0 mt-2">
+            <%= order.delivery_status_reason %>
+          </p>
+        </div>
+
+      <% } %>
+
+    </section>
+
+    <!-- DELIVERY INFORMATION -->
+    <section class="content-card">
+
+      <h3 class="section-heading">
+        <i class="bi bi-truck me-2"></i>
+        Delivery Information
+      </h3>
+
+      <div class="details-grid">
+
+        <div class="detail-box">
+
+          <h6>
+            <i class="bi bi-person-badge me-2"></i>
+            Delivery Person
+          </h6>
+
+          <% if (order.delivery_person_id) { %>
+
+            <p>
+              <strong>Name:</strong>
+              <%= order.delivery_person_name || 'Assigned delivery person' %>
+            </p>
+
+            <p>
+              <strong>Assignment Date:</strong>
+              <%= formatDate(order.assigned_at) %>
+            </p>
+
+          <% } else { %>
+
+            <p>
+              Your order has not been assigned to a delivery person yet.
+            </p>
+
+          <% } %>
+
+        </div>
+
+        <div class="detail-box">
+
+          <h6>
+            <i class="bi bi-geo-alt me-2"></i>
+            Delivery Address
+          </h6>
+
+          <p>
+            <strong><%= order.customer_name || 'Customer' %></strong>
+          </p>
+
+          <p>
+            <%= order.address || 'Address not available' %>
+            <% if (order.city) { %>
+              , <%= order.city %>
+            <% } %>
+            <% if (order.pincode) { %>
+              - <%= order.pincode %>
+            <% } %>
+          </p>
+
+          <% if (order.mobile) { %>
+            <p>
+              <i class="bi bi-telephone me-1"></i>
+              <%= order.mobile %>
+            </p>
+          <% } %>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ORDERED PRODUCTS -->
+    <section class="content-card">
+
+      <h3 class="section-heading">
+        <i class="bi bi-bag-check me-2"></i>
+        Ordered Products
+      </h3>
+
+      <% if (order.items && order.items.length > 0) { %>
+
+        <% order.items.forEach(item => { %>
+
+          <div class="product-row">
+
+            <img
+              class="product-image"
+              src="<%= item.product_image || '/images/placeholder.jpg' %>"
+              alt="<%= item.product_name %>"
+              onerror="this.onerror=null;this.src='/images/placeholder.jpg';"
+            >
+
+            <div class="product-info">
+
+              <h6><%= item.product_name %></h6>
+
+              <p>
+                Quantity: <%= item.quantity %>
+              </p>
+
+              <p>
+                Unit Price: <%= formatCurrency(item.price) %>
+              </p>
+
+            </div>
+
+            <div class="product-price">
+              <%= formatCurrency(item.line_total) %>
+            </div>
+
+          </div>
+
+        <% }); %>
+
+      <% } else { %>
+
+        <div class="empty-products">
+          No product details are available for this order.
+        </div>
+
+      <% } %>
+
+    </section>
+
+    <!-- PAYMENT AND ORDER TOTAL -->
+    <section class="content-card">
+
+      <h3 class="section-heading">
+        <i class="bi bi-wallet2 me-2"></i>
+        Payment & Order Details
+      </h3>
+
+      <div class="details-grid">
+
+        <div class="detail-box">
+
+          <h6>Payment Information</h6>
+
+          <p>
+            <strong>Payment Method:</strong>
+            <%= order.payment_method || 'Not available' %>
+          </p>
+
+          <p>
+            <strong>Payment Status:</strong>
+            <span class="status-badge <%= String(order.payment_status || '').toLowerCase().includes('pending') ? 'status-pending' : '' %>">
+              <%= order.payment_status || 'Not available' %>
+            </span>
+          </p>
+
+        </div>
+
+        <div class="detail-box">
+
+          <h6>Price Breakdown</h6>
+
+          <div class="price-row">
+            <span>Subtotal</span>
+            <strong><%= formatCurrency(order.subtotal) %></strong>
+          </div>
+
+          <div class="price-row">
+            <span>Delivery Charge</span>
+            <strong><%= formatCurrency(order.delivery_charge) %></strong>
+          </div>
+
+          <div class="price-row total">
+            <span>Total Amount</span>
+            <span><%= formatCurrency(order.total_amount) %></span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- BOTTOM BUTTON -->
+    <div class="text-center mb-4">
+
+      <a href="/b2b/orders" class="back-button">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to My Orders
+      </a>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

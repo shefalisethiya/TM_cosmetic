@@ -89,6 +89,7 @@ const controllerFunctions = {
   // Delivery Person
   'delivery.dashboard': delivery.dashboard,
   'delivery.updateStatus': delivery.updateStatus,
+  'delivery.updatePaymentReceivedBy': delivery.updatePaymentReceivedBy,
 
   // B2C Customer
   'b2c.dashboard': b2c.dashboard,
@@ -325,6 +326,16 @@ router.post(
   '/delivery/orders/:id/status',
   requireDelivery,
   delivery.updateStatus
+);
+
+// ==========================================
+// DELIVERY PERSON PAYMENT RECEIVED UPDATE
+// Role ID 4 only
+// ==========================================
+router.post(
+  '/delivery/orders/:id/payment',
+  requireDelivery,
+  delivery.updatePaymentReceivedBy
 );
 
 // ==========================================
